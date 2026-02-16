@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thu Trang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Nền đỏ tối sang trọng */
+            background: radial-gradient(circle at center, #7b0000, #2a0000);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* KHUNG CHÍNH */
+        .wrapper {
+            position: relative;
+            width: 240px;
+            height: 360px; /* Chiều cao bao lì xì */
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .wrapper:hover {
+            transform: translateY(-5px);
+        }
+
+        /* 1. MẶT LƯNG (Nằm dưới cùng) */
+        .env-back {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: #b71c1c;
+            border-radius: 15px;
+            z-index: 1;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* 2. TỜ THƯ (Kẹp ở giữa) */
+        .letter {
+            position: absolute;
+            bottom: 5px; /* Nằm sát đáy bao */
+            left: 10px; /* Căn giữa */
+            width: 220px;
+            
+            /* CHIỀU CAO GIẤY: Dài để chứa đủ chữ */
+            height: 400px; 
+            
+            background: #fffde7;
+            border-radius: 8px;
+            z-index: 2; /* Ban đầu nằm dưới mặt túi */
+            
+            /* Tốc độ trượt */
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            
+            /* Căn chỉnh nội dung */
+            padding: 20px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Căn giữa nội dung theo chiều dọc */
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Viền nét đứt */
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 2px dashed #fbc02d;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .letter h2 {
+            font-family: 'Pacifico', cursive;
+            color: #d32f2f;
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            z-index: 2;
+        }
+
+        .letter p {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem; 
+            color: #4e342e;
+            line-height: 1.5;
+            margin: 0;
+            font-weight: bold;
+            text-align: justify;
+            text-align-last: center;
+        }
+
+        /* 3. MẶT TÚI (Nằm trên cùng) */
+        .env-front {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #d32f2f 40%, #b71c1c 100%);
+            border-radius: 15px;
+            border: 2px solid #ffca28;
+            z-index: 3; /* Che thư */
+            pointer-events: none;
+        }
+
+        /* Đồng tiền trang trí */
+        .coin {
+            position: absolute;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            width: 60px; height: 60px;
+            background: radial-gradient(circle, #ffd700, #ffa000);
+            border: 4px solid #ffecb3;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .coin::after {
+            content: '';
+            width: 20px; height: 20px;
+            border: 2px solid #b71c1c;
+            background: #b71c1c;
+            opacity: 0.8;
+            border-radius: 4px;
+        }
+
+        /* 4. NẮP BAO */
+        .flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100px;
+            background: #e53935;
+            border-radius: 15px 15px 50% 50%;
+            border-bottom: 3px solid #ffca28;
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        /* Tem dán */
+        .seal {
+            position: absolute;
+            bottom: -20px; left: 50%;
+            transform: translateX(-50%);
+            width: 44px; height: 44px;
+            background: #ffd700;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Pacifico', cursive;
+            color: #d32f2f;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: opacity 0.3s;
+        }
+        .seal::after { content: 'Trang'; }
+
+        /* --- TRẠNG THÁI MỞ --- */
+        
+        /* Nắp lật lên */
+        .wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        .wrapper.open .seal { opacity: 0; }
+
+        /* Thư trồi lên */
+        .wrapper.open .letter {
+            /* Chỉ trồi lên 180px, vừa đủ để đọc, không bay quá cao */
+            transform: translateY(-180px); 
+            
+            /* QUAN TRỌNG: Khi mở ra, thư nổi lên trên cùng (z-index 5) để không bị cái túi che mất */
+            z-index: 5; 
+            transition-delay: 0.2s;
+        }
+        
+        .guide {
+            position: absolute;
+            bottom: 30px;
+            color: #ffd700;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.2rem;
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper" id="envelope">
+        <div class="env-back"></div>
+
+        <div class="letter">
+            <h2>Gửi Trang,</h2>
+            <p>
+                "Năm mới, chúc Trang một hành trình rực rỡ. Mong rằng năm nay, mọi thứ đến với Trang đều là động lực cố gắng. Chúc Trang có đủ 'vốn sống', đủ dịu dàng và luôn được yêu thương như cách Trang xứng đáng."
+            </p>
+        </div>
+
+        <div class="env-front">
+            <div class="coin"></div>
+        </div>
+
+        <div class="flap">
+            <div class="seal"></div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        envelope.addEventListener('click', () => {
+            envelope.classList.toggle('open');
+        });
+    </script>
+</body>
+</html>
